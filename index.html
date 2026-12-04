@@ -1863,7 +1863,7 @@ details.tg>summary:hover .tg-cv{color:var(--ink)}
 <div class="grid g6" id="sg-k4"></div>
 <div class="grid g2" style="margin-top:14px">
   <div class="card"><div class="panel-hd"><h2>연도별 공모 조건 변경 딜 비중</h2><span class="note">상장연도 기준</span></div><div id="sg-c9"></div><div class="legend"><span><i style="background:var(--b500)"></i>밴드 변경</span><span><i style="background:var(--am500)"></i>공모주식수만 변경</span></div></div>
-  <div class="card"><div class="panel-hd"><h2>공모주식수 변동 분포</h2><span class="note">공모주식수가 바뀐 딜, 건</span></div><div id="sg-c10"></div></div>
+  <div class="card"><div class="panel-hd"><h2>공모주식수 변동 분포</h2><span class="note">당초 신고서 대비, ±20%가 효력발생일 유지 한도, 건</span></div><div id="sg-c10"></div></div>
 </div>
 <div class="card" style="margin-top:14px"><div class="panel-hd"><h2>구분별 공모 조건 변경</h2><span class="note">상장 완료 딜</span></div><div class="tblwrap" style="border:0"><table class="ax-tb" id="sg-t9"></table></div></div>
 <div class="card" style="margin-top:14px"><div class="panel-hd"><h2>조건 변경 여부별 공모가 확정 위치</h2><span class="note">최종 밴드 기준, 딜 수 대비 비중</span></div><div class="tblwrap" style="border:0"><table class="ax-tb" id="sg-t10"></table></div></div>
@@ -5189,11 +5189,11 @@ function render(){
         if(i%ev===0||i===n-1)s+=`<text x="${x}" y="${T+ih+16}" text-anchor="middle" font-size="10" style="fill:var(--ink-3)">'${p.y.slice(2)}</text>`;
         s+=`<rect x="${x-iw/n/2}" y="${T}" width="${iw/n}" height="${ih}" fill="transparent" data-t="<b>${p.y}년${p.cur?' (진행 중)':''}</b><br>상장 ${p.n}건 중 공모 조건 변경 ${p.b+p.q}건 (${P(p.n?(p.b+p.q)/p.n:null)})<br>밴드 변경 ${p.b}건 (하향 ${p.dn}건)<br>공모주식수만 변경 ${p.q}건<br>공모주식수 축소 ${p.qd}건${p.few?'<br>표본 적음':''}"/>`});
       Q('#sg-c9').innerHTML=s+'</svg>'}
-    { const BK=[[-1,-0.2001,'20% 초과 축소'],[-0.2001,-0.1999,'20% 축소'],[-0.1999,0,'20% 미만 축소'],[1e-9,0.1999,'20% 미만 확대'],[0.1999,0.2001,'20% 확대'],[0.2001,9,'20% 초과 확대']],rs=BK.map(([a,b,l])=>({l,a:QC.filter(d=>d.qp>=a&&d.qp<b)})),mx=Math.max(1,...rs.map(r=>r.a.length));
-      const W=560,rh=32,L=110,R=60,T=6,H=T+rs.length*rh+4,iw=W-L-R;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    { const BK=[[-1,-0.2001,'20% 넘게 축소','특례 범위(당초 대비 80~120%)를 넘어 효력발생기간이 다시 시작되는 변경'],[-0.2001,-0.1999,'한도까지 축소 (-20%)','효력발생일을 유지할 수 있는 최대 축소'],[-0.1999,0,'20% 안에서 축소','특례 범위 안, 효력발생일 유지'],[1e-9,0.1999,'20% 안에서 확대','특례 범위 안, 효력발생일 유지'],[0.1999,0.2001,'한도까지 확대 (+20%)','효력발생일을 유지할 수 있는 최대 확대'],[0.2001,9,'20% 넘게 확대','특례 범위(당초 대비 80~120%)를 넘어 효력발생기간이 다시 시작되는 변경']],rs=BK.map(([a,b,l,t])=>({l,t,a:QC.filter(d=>d.qp>=a&&d.qp<b)})),mx=Math.max(1,...rs.map(r=>r.a.length));
+      const W=560,rh=32,L=150,R=56,T=6,H=T+rs.length*rh+4,iw=W-L-R;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
       rs.forEach((r,i)=>{const y=T+i*rh,w=r.a.length?Math.max(2,r.a.length/mx*iw):0;
         s+=`<text x="${L-10}" y="${y+rh/2+4}" text-anchor="end" font-size="12" style="fill:var(--ink-2)">${r.l}</text><rect x="${L}" y="${y+7}" width="${iw}" height="${rh-14}" rx="4" style="fill:var(--surface-2)"/>${w?`<rect x="${L}" y="${y+7}" width="${w}" height="${rh-14}" rx="4" style="fill:var(--b500)"/>`:''}<text x="${L+w+8}" y="${y+rh/2+4}" font-size="12" font-weight="600" style="fill:var(--ink)">${r.a.length}건</text>`;
-        s+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-t="<b>공모주식수 ${r.l}</b><br>${r.a.length}건 (주식수 변경 딜 중 ${P(QC.length?r.a.length/QC.length:null)})${r.a.length?'<br>'+r.a.slice(0,6).map(d=>d.n).join(', ')+(r.a.length>6?' 등':''):''}"/>`});
+        s+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-t="<b>공모주식수 ${r.l}</b><br>${r.t}<br>${r.a.length}건 (주식수 변경 딜 중 ${P(QC.length?r.a.length/QC.length:null)})${r.a.length?'<br>'+r.a.slice(0,6).map(d=>d.n).join(', ')+(r.a.length>6?' 등':''):''}"/>`});
       Q('#sg-c10').innerHTML=s+'</svg>'}
     const g9=lb=>`<tr class="ax-grp"><td class="l" colspan="6">${lb}</td></tr>`;
     const r9=(lb,a)=>{if(!a.length)return '';return `<tr${a.length<10?' class="ax-few"':''}><td class="l">${lb}${a.length<10?'<span class="ax-fewt">표본 적음</span>':''}</td><td>${a.length.toLocaleString()}건</td><td><b>${P(a.filter(d=>d.bch||d.qch).length/a.length)}</b></td><td>${P(a.filter(d=>d.dn).length/a.length)}</td><td>${P(a.filter(d=>d.qdn).length/a.length)}</td><td>${P(a.filter(d=>d.qup).length/a.length)}</td></tr>`};
@@ -5209,7 +5209,7 @@ function render(){
     const TOPB=ANY.slice().sort((a,b)=>(a.bp-b.bp)||((a.qp||0)-(b.qp||0))||b.ld.localeCompare(a.ld)).slice(0,15),won=v=>v==null?'—':v.toLocaleString();
     Q('#sg-n10').textContent=`밴드 하향 폭이 큰 순, 상위 ${TOPB.length}건`;
     Q('#sg-t11').innerHTML=`<thead><tr><th class="l">회사</th><th class="l">상장일</th><th>최초 밴드</th><th>최종 밴드</th><th>밴드 변동</th><th>공모주식수 변동</th><th>공모가 결과</th></tr></thead><tbody>`+TOPB.map(d=>`<tr><td class="l"><span class="name">${d.n}</span><span class="sub2" style="margin-left:6px">${d.tp&&d.tp!=='일반'?d.tp:''}</span></td><td class="l">${fmt(d.ld)}</td><td>${won(d.b0[0])}~${won(d.b0[1])}</td><td>${won(d.b1[0])}~${won(d.b1[1])}</td><td><b>${d.bch?pc(d.bp*100):'변동 없음'}</b></td><td>${d.qch?pc(d.qp*100):'변동 없음'}</td><td>${d.band||'—'}</td></tr>`).join('')+'</tbody>';
-    Q('#sg-f9').innerHTML='주1) 최초 증권신고서 공모개요에 기재된 희망공모가 밴드와 공모주식수를 원장의 최종 밴드(공모가 하단, 상단) 및 최종 공모주식수(모집, 매출 합계)와 비교하였습니다. 밴드 변동률은 밴드 중간값 기준이며, 공모주식수는 최초 신고서의 공모주식수 대비 변동률입니다.<br>주2) 공모가 확정 위치는 최종 밴드 기준입니다. 정정 없이 진행된 딜은 조건 변경이 없는 것으로 보았으며, 최초 신고서에서 밴드나 공모주식수를 읽지 못한 딜은 해당 항목 집계에서 제외하였습니다.'}
+    Q('#sg-f9').innerHTML='주1) 최초 증권신고서 공모개요에 기재된 희망공모가 밴드와 공모주식수를 원장의 최종 밴드(공모가 하단, 상단) 및 최종 공모주식수(모집, 매출 합계)와 비교하였습니다. 밴드 변동률은 밴드 중간값 기준이며, 공모주식수는 최초 신고서의 공모주식수 대비 변동률입니다.<br>주2) 증권시장 상장을 위한 지분증권 공모에서 공모주식수를 당초 신고서 대비 80% 이상 120% 이하 범위에서 변경하는 정정신고서는 당초 효력발생일에 영향을 미치지 아니합니다(증권의 발행 및 공시 등에 관한 규정 제2-3조 제2항 제1호). 해당 범위를 초과하여 변경하는 경우에는 정정신고서 수리일에 증권신고서가 수리된 것으로 간주되어 효력발생기간이 새로 기산됩니다(자본시장과 금융투자업에 관한 법률 제122조 제5항).<br>주3) 공모가 확정 위치는 최종 밴드 기준입니다. 정정 없이 진행된 딜은 조건 변경이 없는 것으로 보았으며, 최초 신고서에서 밴드나 공모주식수를 읽지 못한 딜은 해당 항목 집계에서 제외하였습니다.'}
   /* 공모 철회 */
   { const WDX=(E.wd||[]).filter(d=>d.wd>=FR&&(S.m==='all'||d.mk===S.m)).map(d=>({...d,dw:day(d.f0,d.wd),pe:!!d.ef}));
     const LX=X, nW=WDX.length, nL=LX.length, post=WDX.filter(d=>d.pe), pre=WDX.filter(d=>!d.pe);
